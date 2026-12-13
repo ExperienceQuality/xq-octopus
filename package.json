@@ -1,0 +1,23 @@
+{
+  "name": "xq-octopus",
+  "module": "index.ts",
+  "type": "module",
+  "private": false,
+  "scripts": {
+    "start": "bun src/bin/main.ts",
+    "test": "bun test",
+    "typecheck": "bun check",
+    "build": "tsc -p tsconfig.build.json",
+    "build:native": "bun build --compile --minify --sourcemap --target=bun-darwin-x64 ./src/bin/main.ts --outfile ./dist/xq-octopus && codesign --force --sign - ./dist/xq-octopus && if xattr -p com.apple.quarantine ./dist/xq-octopus >/dev/null 2>&1; then xattr -d com.apple.quarantine ./dist/xq-octopus; fi && codesign --verify --strict ./dist/xq-octopus"
+  },
+  "dependencies": {
+    "@experiencequality/exercise-service-client": "1.3.0",
+    "@experiencequality/routine-service-client": "1.2.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "^7"
+  }
+}
