@@ -1,16 +1,18 @@
 import { McpServer } from "@modelcontextprotocol/server"
 
-import { HANDLER_OUTPUT_SCHEMA } from "./type.ts"
-import Ping from "./tools/ping.ts"
+import { HANDLER_OUTPUT_SCHEMA, type ToolDefinition} from "./type.ts"
 import { serverInfo } from "./variables.ts"
 
-export function createMcpServer(): McpServer {
+interface ToolFiltering {
+  check(): boolean
+}
+
+export function createMcpServer(tools: ToolDefinition[]): McpServer {
   const server = new McpServer({
     name: serverInfo.name,
     version: serverInfo.version,
   })
 
-  const tools = Ping.provide()
   tools.forEach((tool) => {
     server.registerTool(
       tool.name,

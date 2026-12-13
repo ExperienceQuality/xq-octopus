@@ -12,10 +12,14 @@ This file holds canonical, human-readable knowledge for the repository. Update i
 
 ## Architecture
 
-- The MCP runtime flow and provider boundary are documented in
-  `packages/mcp/ARCHITECTURE.md`. `createMcpServer()` currently registers `Ping`
-  directly; the separate dynamic discovery/factory path is not wired into the
-  live server.
+- `src/bin/main.ts` is the stdio entry point. It calls `createTools()`, filters
+  definitions to the `smoke` tag, and passes the selected tools to
+  `createMcpServer()`.
+- Source-mode discovery scans `.ts` and `.js` files in `src/tools` at startup.
+  Use `bun run start` when providers need to be added or updated without
+  rebuilding. The standalone executable has not been verified for providers
+  added after its build.
+- `Ping` currently has no tags, so the `smoke` filter excludes it.
 
 ## Testing strategy
 

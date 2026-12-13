@@ -5,10 +5,10 @@ import { createTools } from "../src/factory.ts"
 import { createMcpServer } from "../src/server.ts"
 
 test("createMcpServer returns an McpServer with the ping tool", async () => {
-  const server = await createMcpServer()
+  const tools = await createTools()
+  const server = createMcpServer(tools)
   expect(server).toBeInstanceOf(McpServer)
 
-  const tools = await createTools()
   expect(tools.map((tool) => tool.name)).toEqual(["ping"])
 
   const ping = tools[0]

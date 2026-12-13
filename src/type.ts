@@ -16,9 +16,12 @@ export type ToolDefinition = {
   description: string
   inputSchema: z.ZodObject<any>
   handler: ToolHandler
-  tag?: string
+  tags: string[]
 }
+
+export type ToolFilter = (definition: ToolDefinition) => boolean
 
 export interface XQToolProvider {
   provide(): ToolDefinition[]
 }
+

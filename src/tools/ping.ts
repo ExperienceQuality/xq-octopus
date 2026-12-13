@@ -15,6 +15,7 @@ class Ping implements XQToolProvider {
           instruction: `server received your message: ${input.message}`,
           response: { message: `ping ${input.message}` },
         }),
+        tags: []
       },
     ]
   }
