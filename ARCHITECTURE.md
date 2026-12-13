@@ -6,17 +6,17 @@ used by the running server.
 
 ## Runtime flow
 
-The MCP host starts `bun run start`, which runs `src/bin/main.ts` through Bun and
-loads the stdio adapter. The entry point discovers providers, applies its
-`smoke` tag filter, creates an `McpServer` with the selected tools, and serves
-requests over stdio.
+The MCP host starts either `bun run start` (`src/bin/main.ts`) or the compiled
+`dist/src/bin/main.js` from `bun run build`. Both paths load the stdio adapter.
+The entry point discovers providers, applies its `smoke` tag filter, creates an
+`McpServer` with the selected tools, and serves requests over stdio.
 
 ```text
 MCP host
-  -> bun run start (`src/bin/main.ts`)
+  -> bun run start OR dist/src/bin/main.js
     -> src/factory.ts (`createTools`)
       -> src/discovery.ts (`loadProviders`)
-        -> provider modules in `src/tools/`
+        -> provider modules in `src/tools/` or `dist/src/tools/`
     -> smoke tag filter
     -> src/server.ts (`createMcpServer`)
       -> McpServer.registerTool(...)
@@ -46,21 +46,21 @@ example provider and returns a message in each field of the output contract.
 
 ## Provider discovery and current wiring
 
-`src/discovery.ts` scans the sibling `src/tools/` directory for `.ts` and `.js`
-modules, imports them, and treats each module's default export as an
-`XQToolProvider`. `src/factory.ts` calls discovery and flattens each provider's
-definitions into a `ToolDefinition[]`; discovery errors are wrapped with a
-`Failed to load providers` message.
+`src/discovery.ts` scans the sibling `tools/` directory for `.ts` and `.js`
+modules (relative to the running module), imports them, and treats each
+module's default export as an `XQToolProvider` when it implements `provide()`.
+`src/factory.ts` calls discovery and flattens each provider's definitions into a
+`ToolDefinition[]`; discovery errors are wrapped with a `Failed to load providers`
+message.
 
-The source entry point wires this discovery/factory path into the live server:
-it scans the source `src/tools/` directory for `.ts` and `.js` providers at
-startup. The `smoke` filter in `src/bin/main.ts` currently excludes `Ping`,
-whose `tags` array is empty.
+In **development**, add files under `src/tools/` and restart `bun run start`.
 
-Use `bun run start` when provider files should be discovered dynamically. The
-standalone executable created by `bun run build:native` has not been verified
-for providers added after the build; the source invocation remains the supported
-path for that workflow.
+In **shipping**, `tsc` emits the same tree under `dist/src/`; discovery scans
+`dist/src/tools/` when running `dist/src/bin/main.js`. Rebuild after adding or
+changing providers, then restart the MCP host.
+
+The `smoke` filter in `src/bin/main.ts` currently excludes `Ping`, whose `tags`
+array is empty.
 
 The package declares exercise- and routine-service client dependencies, but no
 MCP source file currently imports them. Their use is outside the runtime flow
@@ -68,15 +68,17 @@ described here.
 
 ## Build output
 
-`bun run build` compiles the TypeScript sources into JavaScript under `dist/`.
-`bun run build:native` creates a standalone executable for macOS x64. For
-runtime-added providers, use the source entry point with `bun run start`.
+`bun run build` runs `tsc -p tsconfig.build.json`, writing JavaScript under
+`dist/` while preserving paths under `src/`. The npm `bin` points at
+`dist/src/bin/main.js`.
 
 ## Verification coverage
 
 `test/server.test.ts` checks that `createMcpServer()` returns an `McpServer`,
 that `createTools()` discovers the `ping` definition, and that the ping handler
 returns the expected value. `test/source.test.ts` starts the source entry point
-with an added provider and confirms its `provide()` method runs. The tests do not
-exercise a client/server stdio session or assert that discovered tools are
-registered on the server.
+with an added provider and confirms its `provide()` method runs.
+`test/bundle.test.ts` runs `tsc` and asserts the compiled entry starts without
+provider load errors. `e2e/mcp-client/smoke.test.ts` drives a real MCP client
+over stdio (`listTools`, `callTool`). `e2e/cursor-cli/` documents Cursor CLI
+discovery via `agent mcp list-tools`. See `e2e/README.md`.

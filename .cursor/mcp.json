@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "xq-octopus": {
+      "command": "bash",
+      "args": ["e2e/cursor-cli/launch.sh"],
+      "env": {
+        "XQ_TOOL_FILTER": "all"
+      }
+    }
+  }
+}
