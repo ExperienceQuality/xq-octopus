@@ -1,3 +1,5 @@
+#!/usr/bin/env bun
+
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 
 import { createMcpServer } from '../server.ts'
@@ -13,8 +15,26 @@ function hasTag(tag: string): ToolFilter {
   return (item) => item.tags.includes(tag)
 }
 
-const filters: readonly ToolFilter[] = [hasTag('smoke')]
-const eligibleTools = tools.filter((item) => filters.every((fn) => fn(item)))
+function toolFiltersFromEnv(): readonly ToolFilter[] {
+  const raw = process.env.XQ_TOOL_FILTER?.trim()
+  if (!raw || raw === 'smoke') {
+    return [hasTag('smoke')]
+  }
+  if (raw === 'all' || raw === '*' || raw.toLowerCase() === 'none') {
+    return []
+  }
+  return raw
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+    .map(hasTag)
+}
+
+const filters = toolFiltersFromEnv()
+const eligibleTools =
+  filters.length === 0
+    ? tools
+    : tools.filter((item) => filters.every((fn) => fn(item)))
 
 serveStdio(() => {
   console.error('xq-mcp listening on stdio')

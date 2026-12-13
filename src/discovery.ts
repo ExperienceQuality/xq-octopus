@@ -13,10 +13,17 @@ async function discoverProviders(): Promise<string[]> {
 export async function loadProviders(): Promise<XQToolProvider[]> {
   const paths = await discoverProviders()
 
-  return Promise.all(
+  const loaded = await Promise.all(
     paths.map(async (path) => {
       const mod = await import(path)
-      return mod.default as XQToolProvider
+      return mod.default
     }),
+  )
+
+  return loaded.filter(
+    (provider): provider is XQToolProvider =>
+      typeof provider === "object" &&
+      provider !== null &&
+      typeof provider.provide === "function",
   )
 }

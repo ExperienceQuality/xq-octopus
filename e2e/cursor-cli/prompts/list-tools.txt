@@ -1,0 +1,2 @@
+Use the xq-octopus MCP server. List every tool name it exposes, then stop.
+Do not modify any files in the workspace.

@@ -10,35 +10,42 @@ bun install
 
 ## Run
 
+**Development:**
+
 ```bash
 bun run start
 ```
 
-Configure your MCP host to launch `bun run start` from the repository root.
-This source invocation scans `src/tools` when the server starts, so use it when
-providers need to be added or updated without rebuilding.
+Scans `src/tools` when the process starts. Add or change provider files under
+`src/tools/`, then restart the process (no separate publish step).
+
+**Compiled output** (after `bun run build`):
+
+```bash
+bun run start:built
+```
+
+Configure your MCP host to launch `bun run start` from the repository root for
+local work, or `bun ./dist/src/bin/main.js` / the `xq-octopus` bin after build.
 
 ## Checks
 
 ```bash
 bun run test
+bun run test:e2e
 bun run typecheck
 bun run build
 ```
 
-The build compiles JavaScript into `dist/`.
+MCP wire-protocol e2e and Cursor CLI harness: see [e2e/README.md](./e2e/README.md).
 
-## Local macOS executable
+`bun run build` compiles TypeScript into `dist/` with the same layout as `src/`.
+Provider modules land under `dist/src/tools/` so runtime discovery still works.
 
-On an Intel Mac, run `bun run build:native` to create `dist/xq-octopus`. The
-script applies a local ad-hoc code signature and removes the quarantine flag
-inherited from the Bun installer so this locally built MCP server can run. This
-is not a distribution signature; binaries shared with other Macs must be signed
-with a Developer ID Application certificate and notarized.
+## npm package
 
-The compiled executable is not verified for loading provider files added after
-the build. Use `bun run start` for dynamic provider discovery. The executable is
-an stdio server, not a GUI application.
+The package ships `dist/src/`. After adding tools under `src/tools/`, run
+`bun run build` before publish or pack.
 
 ## Architecture
 
